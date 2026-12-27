@@ -253,12 +253,12 @@
       <section class="panel ours">
         <div class="panel-head">
           <div class="panel-title"><span class="dot"></span> مدل بهینه‌شده ما (tinyasr-fa • موج B)</div>
-          <div class="meta" id="metaOurs">fa-c8-wiseft-a25.tzf • INT4</div>
+          <div class="meta" id="metaOurs">fa-mega-c8-c10-a25.tzf • INT4</div>
         </div>
         <div class="transcript" id="outOurs"><span class="placeholder">متن خروجی مدل tinyasr-fa اینجا به صورت زنده ظاهر می‌شود...</span></div>
         <div class="panel-foot">
           <span id="statOurs">وضعیت: آماده بارگذاری</span>
-          <span>PSRB: 24.90% WER • CER 9.39% • +39% سریع‌تر</span>
+          <span>PSRB: 24.66% WER • CER 9.34% • با LM v3: 23.46% / 8.62%</span>
         </div>
       </section>
 
@@ -509,7 +509,7 @@ $("btnLoad").addEventListener("click", async () => {
     let p1 = 0, p2 = 0;
     const upd = () => setStatus(`در حال دانلود همزمان هر دو مدل فارسی... (${Math.round((p1 + p2) * 50)}%)`, 0.1 + (p1 + p2) * 0.35);
     const [gzOurs, gzBase] = await Promise.all([
-      fetchCached("models/fa-c8-wiseft-a25.tzf.gz", v => { p1 = v; upd(); }),
+      fetchCached("models/fa-mega-c8-c10-a25.tzf.gz", v => { p1 = v; upd(); }),
       fetchCached("models/fa.tzf.gz", v => { p2 = v; upd(); })
     ]);
     setStatus("در حال استخراج gzip و بارگذاری دو مدل در حافظه WebAssembly...", 0.85);
