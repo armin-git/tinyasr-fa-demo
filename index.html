@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مقایسه زنده فارسی | tinyasr-fa در برابر مدل پایه تلگرام</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b31;
+      --card-2: #18223d;
+      --border: #263459;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #38bdf8;
+      --ours: #10b981;
+      --ours-bg: rgba(16, 185, 129, 0.10);
+      --base: #f59e0b;
+      --base-bg: rgba(245, 158, 11, 0.08);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #16213e 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 800;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    button, label.btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 11px 20px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover:not(:disabled), label.btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #btnMic {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: transparent;
+      color: #06121c;
+    }
+    #btnMic.recording {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    #statusBar {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ours));
+      transition: width 0.15s ease;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 300px;
+    }
+    .panel.ours {
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.08);
+    }
+    .panel.base {
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .ours .dot { background: var(--ours); }
+    .base .dot { background: var(--base); }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 10px;
+      border-radius: 8px;
+      direction: ltr;
+    }
+    .transcript {
+      flex: 1;
+      font-size: 18px;
+      line-height: 2.05;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+    .transcript .partial {
+      color: var(--muted);
+      font-style: italic;
+    }
+    .transcript .placeholder {
+      color: #64748b;
+      font-size: 14px;
+    }
+    .panel-foot {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">۱۰۰٪ داخل مرورگر • WebAssembly • بدون سرور و بدون ارسال صدا</div>
+      <h1>مقایسه زنده گفتار به متن فارسی: tinyasr-fa در برابر مدل پایه تلگرام</h1>
+      <p class="sub">
+        با میکروفون صحبت کن یا یک فایل صوتی آپلود کن تا خروجی <strong>مدل بهینه‌شده ما (Zapformer v10 موج B — ۳۴ مگابایت)</strong> و <strong>مدل رسمی تلگرام (fa.tzf)</strong> همزمان کنار هم اجرا و مقایسه بشن.
+      </p>
+    </header>
+
+    <div class="controls">
+      <button id="btnLoad">📥 بارگذاری هر دو مدل (~۷۰ مگابایت، یک‌بار کش می‌شود)</button>
+      <button id="btnMic" disabled>🎙️ شروع صحبت با میکروفون</button>
+      <label class="btn" id="lblFile" style="opacity:0.45; pointer-events:none;">
+        📂 آپلود فایل صوتی (WAV / MP3 / OGG)
+        <input id="fileInput" type="file" accept="audio/*" />
+      </label>
+      <button id="btnClear" disabled>🧹 پاک کردن متن</button>
+    </div>
+
+    <div id="statusBar">
+      <span id="statusText">برای شروع، دکمه «بارگذاری هر دو مدل» را بزنید. مدل‌ها یک‌بار دانلود و در حافظه مرورگر کش می‌شوند.</span>
+      <div class="progress-wrap" id="progWrap"><div class="progress-bar" id="progBar"></div></div>
+    </div>
+
+    <div class="grid">
+      <section class="panel ours">
+        <div class="panel-head">
+          <div class="panel-title"><span class="dot"></span> مدل بهینه‌شده ما (tinyasr-fa • موج B)</div>
+          <div class="meta" id="metaOurs">fa-c8-wiseft-a25.tzf • INT4</div>
+        </div>
+        <div class="transcript" id="outOurs"><span class="placeholder">متن خروجی مدل tinyasr-fa اینجا به صورت زنده ظاهر می‌شود...</span></div>
+        <div class="panel-foot">
+          <span id="statOurs">وضعیت: آماده بارگذاری</span>
+          <span>PSRB: 24.90% WER • CER 9.39% • +39% سریع‌تر</span>
+        </div>
+      </section>
+
+      <section class="panel base">
+        <div class="panel-head">
+          <div class="panel-title"><span class="dot"></span> مدل پایه رسمی تلگرام (Upstream Baseline)</div>
+          <div class="meta" id="metaBase">fa.tzf • INT4</div>
+        </div>
+        <div class="transcript" id="outBase"><span class="placeholder">متن خروجی مدل پایه تلگرام اینجا به صورت زنده ظاهر می‌شود...</span></div>
+        <div class="panel-foot">
+          <span id="statBase">وضعیت: آماده بارگذاری</span>
+          <span>PSRB: 25.01% WER • CER 9.44%</span>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      اجراشده با موتور متن‌باز <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">tinyasr</a> (لایسنس GPL-3.0) در دو Web Worker موازی درون مرورگر شما. هیچ صدایی به سرور ارسال نمی‌شود.
+    </footer>
+  </div>
+
+<script id="worker-code" type="text/plain">
+let ex = null, MEM = null, M = 0, S = 0, vad = null;
+const BEAM = 1;
+const mem = () => new Uint8Array(MEM.buffer);
+const str = p => {
+  if (!p) return "";
+  const u = mem();
+  let e = p;
+  while (u[e]) e++;
+  return new TextDecoder().decode(u.slice(p, e));
+};
+const put = b => { const p = ex.tinyasr_alloc(b.length); mem().set(b, p); return [p, b.length]; };
+const cstr = s => put(new TextEncoder().encode(s + "\0"));
+const free = ([p, n]) => ex.tinyasr_dealloc(p, n);
+const withPcm = (a, f) => {
+  const p = ex.tinyasr_alloc(a.length * 4);
+  new Float32Array(MEM.buffer, p, a.length).set(a);
+  try { return f(p); } finally { ex.tinyasr_dealloc(p, a.length * 4); }
+};
+const create = (make, lang) => {
+  const l = cstr(lang || "fa"), err = ex.tinyasr_alloc(512);
+  mem()[err] = 0;
+  const p = make(l[0], err, 512), e = str(err);
+  free(l); ex.tinyasr_dealloc(err, 512);
+  if (!p) throw new Error(e || "could not create recognizer");
+  return p;
+};
+function stopSession() {
+  if (!S) return;
+  const ev = JSON.parse(str(ex.tinyasr_session_finish(S)));
+  postMessage({ type: "events", ev });
+  ex.tinyasr_session_free(S);
+  S = 0;
+}
+onmessage = async e => {
+  const m = e.data;
+  try {
+    if (m.type === "init") {
+      const inst = new WebAssembly.Instance(new WebAssembly.Module(m.wasm), {
+        env: { now: () => performance.now() / 1000 }
+      });
+      ex = inst.exports;
+      MEM = ex.memory;
+      vad = new Uint8Array(m.vad);
+      const t0 = performance.now();
+      const a = put(new Uint8Array(m.model)), v = put(vad), err = ex.tinyasr_alloc(256);
+      M = ex.tinyasr_load(a[0], a[1], v[0], v[1], err, 256);
+      free(a); free(v);
+      const errMsg = str(err); ex.tinyasr_dealloc(err, 256);
+      if (!M) throw new Error(errMsg || "tinyasr_load failed");
+      postMessage({ type: "ready", loadMs: Math.round(performance.now() - t0) });
+    } else if (m.type === "start") {
+      stopSession();
+      S = create((l, err, n) => ex.tinyasr_session_new(M, l, ex.tinyasr_clock(), BEAM, 0, err, n), "fa");
+      postMessage({ type: "started" });
+    } else if (m.type === "audio") {
+      if (S) {
+        const ev = JSON.parse(str(withPcm(m.x, p => ex.tinyasr_session_push(S, p, m.x.length))));
+        if (ev.length) postMessage({ type: "events", ev });
+      }
+    } else if (m.type === "stop") {
+      stopSession();
+      postMessage({ type: "stopped" });
+    } else if (m.type === "file") {
+      stopSession();
+      const t0 = performance.now();
+      const totalSec = m.x.length / 16000;
+      const f = create((l, err, n) => ex.tinyasr_file_new(M, l, BEAM, err, n), "fa");
+      const drain = () => {
+        for (let r; (r = ex.tinyasr_file_next(f));) {
+          postMessage({ type: "events", ev: [{ type: "commit", words: JSON.parse(str(r)) }] });
+          postMessage({ type: "progress", done: totalSec > 0 ? Math.min(1, ex.tinyasr_file_position(f) / totalSec) : 1 });
+        }
+      };
+      for (let off = 0; off < m.x.length; off += 80000) {
+        const ch = m.x.subarray(off, Math.min(off + 80000, m.x.length));
+        withPcm(ch, p => ex.tinyasr_file_push(f, p, ch.length));
+        drain();
+      }
+      ex.tinyasr_file_finish(f);
+      drain();
+      ex.tinyasr_file_free(f);
+      const inferSec = (performance.now() - t0) / 1000;
+      postMessage({ type: "filedone", rtfx: inferSec > 0 ? totalSec / inferSec : 0, audioSec: totalSec, inferSec });
+    }
+  } catch (err) {
+    postMessage({ type: "error", text: String(err && err.stack || err) });
+  }
+};
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const CACHE_NAME = "tinyasr-fa-demo-v1";
+
+function postprocessPersian(s) {
+  if (!s) return "";
+  return s
+    .replace(/\u064a/g, "ی").replace(/\u0643/g, "ک").replace(/\u0629/g, "ه")
+    .replace(/(\S+)هی(?=\s|$)/g, "$1ه")
+    .replace(/(^|\s)(ن?می)\s+(?=\S)/g, "$1$2\u200c")
+    .replace(/(\S)\s+(های?|هایی|هاش|هام|هات|هاشون|هامون|هاتون)(?=\s|$)/g, "$1\u200c$2")
+    .replace(/\s+/g, " ").trim();
+}
+
+async function fetchCached(url, onPct) {
+  const cache = ("caches" in window) ? await caches.open(CACHE_NAME) : null;
+  let resp = cache ? await cache.match(url) : null;
+  if (!resp) {
+    resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
+    if (cache) cache.put(url, resp.clone());
+  }
+  const total = +(resp.headers.get("content-length") || 0);
+  if (!resp.body || !total || !onPct) return await resp.arrayBuffer();
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let got = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    onPct(Math.min(1, got / total));
+  }
+  const out = new Uint8Array(got);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  return out.buffer;
+}
+
+async function gunzip(buf) {
+  const ds = new DecompressionStream("gzip");
+  const stream = new Blob([buf]).stream().pipeThrough(ds);
+  return await new Response(stream).arrayBuffer();
+}
+
+function makePanelState(elOut, elStat, applyPost) {
+  return {
+    elOut, elStat, applyPost,
+    committed: [],
+    open: [],
+    tail: [],
+    reset() { this.committed = []; this.open = []; this.tail = []; this.render(); },
+    onEvents(evList) {
+      for (const e of evList) {
+        if (e.type === "commit") {
+          this.committed.push(...(e.words || []));
+          this.open = []; this.tail = [];
+        } else if (e.type === "replace") {
+          this.committed = [...(e.words || [])];
+          this.open = []; this.tail = [];
+        } else if (e.type === "partial") {
+          this.open = e.open || [];
+          this.tail = e.tail || [];
+        }
+      }
+      this.render();
+    },
+    textOf(arr) {
+      const raw = arr.map(w => (typeof w === "string" ? w : (w.text || ""))).join(" ").replace(/\s+/g, " ").trim();
+      return this.applyPost ? postprocessPersian(raw) : raw;
+    },
+    render() {
+      const c = this.textOf(this.committed);
+      const p = this.textOf([...this.open, ...this.tail]);
+      if (!c && !p) {
+        this.elOut.innerHTML = `<span class="placeholder">در انتظار گفتار...</span>`;
+        return;
+      }
+      this.elOut.innerHTML = `${escHtml(c)}${p ? ` <span class="partial">${escHtml(p)}</span>` : ""}`;
+    }
+  };
+}
+const escHtml = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+
+const stateOurs = makePanelState($("outOurs"), $("statOurs"), true);
+const stateBase = makePanelState($("outBase"), $("statBase"), false);
+
+let wOurs = null, wBase = null, readyCount = 0;
+let isRecording = false, audioCtx = null, mediaStream = null, processor = null;
+
+function setStatus(txt, pct = null) {
+  $("statusText").textContent = txt;
+  if (pct === null) {
+    $("progWrap").style.display = "none";
+  } else {
+    $("progWrap").style.display = "block";
+    $("progBar").style.width = `${Math.round(pct * 100)}%`;
+  }
+}
+
+function spawnWorker(name, state, wasmBuf, vadBuf, modelBuf) {
+  return new Promise((resolve, reject) => {
+    const blob = new Blob([$("worker-code").textContent], { type: "text/javascript" });
+    const w = new Worker(URL.createObjectURL(blob));
+    w.onmessage = ev => {
+      const m = ev.data;
+      if (m.type === "ready") {
+        state.elStat.textContent = `آماده (لود در ${m.loadMs} میلی‌ثانیه)`;
+        resolve(w);
+      } else if (m.type === "events") {
+        state.onEvents(m.ev);
+      } else if (m.type === "progress") {
+        state.elStat.textContent = `در حال پردازش فایل: ${Math.round(m.done * 100)}%`;
+      } else if (m.type === "filedone") {
+        state.elStat.textContent = `تکمیل شد • سرعت ${m.rtfx.toFixed(1)}× بلادرنگ (${m.inferSec.toFixed(2)} ثانیه برای ${m.audioSec.toFixed(1)} ثانیه صوت)`;
+      } else if (m.type === "stopped") {
+        state.elStat.textContent = "توقف ضبط • آماده";
+      } else if (m.type === "error") {
+        state.elStat.textContent = "خطا: " + m.text;
+        reject(new Error(m.text));
+      }
+    };
+    w.postMessage({ type: "init", wasm: wasmBuf, vad: vadBuf, model: modelBuf }, [wasmBuf, vadBuf, modelBuf]);
+  });
+}
+
+$("btnLoad").addEventListener("click", async () => {
+  $("btnLoad").disabled = true;
+  try {
+    setStatus("در حال دانلود موتور WebAssembly و Silero VAD...", 0.05);
+    const [wasmBuf, vadBuf] = await Promise.all([
+      fetchCached("tinyasr.wasm"),
+      fetchCached("models/silero_vad.onnx")
+    ]);
+    let p1 = 0, p2 = 0;
+    const upd = () => setStatus(`در حال دانلود همزمان هر دو مدل فارسی... (${Math.round((p1 + p2) * 50)}%)`, 0.1 + (p1 + p2) * 0.35);
+    const [gzOurs, gzBase] = await Promise.all([
+      fetchCached("models/fa-c8-wiseft-a25.tzf.gz", v => { p1 = v; upd(); }),
+      fetchCached("models/fa.tzf.gz", v => { p2 = v; upd(); })
+    ]);
+    setStatus("در حال استخراج gzip و بارگذاری دو مدل در حافظه WebAssembly...", 0.85);
+    const [rawOurs, rawBase] = await Promise.all([gunzip(gzOurs), gunzip(gzBase)]);
+    [wOurs, wBase] = await Promise.all([
+      spawnWorker("ours", stateOurs, wasmBuf.slice(0), vadBuf.slice(0), rawOurs),
+      spawnWorker("base", stateBase, wasmBuf.slice(0), vadBuf.slice(0), rawBase),
+    ]);
+    setStatus("هر دو مدل آماده‌اند! روی «شروع صحبت با میکروفون» کلیک کن یا یک فایل صوتی آپلود کن.", null);
+    $("btnLoad").textContent = "✅ هر دو مدل بارگذاری شدند";
+    $("btnMic").disabled = false;
+    $("btnClear").disabled = false;
+    $("lblFile").style.opacity = "1";
+    $("lblFile").style.pointerEvents = "auto";
+  } catch (err) {
+    setStatus("خطا در بارگذاری مدل‌ها: " + err.message, null);
+    $("btnLoad").disabled = false;
+  }
+});
+
+function resampleTo16k(input, inRate) {
+  if (inRate === 16000) return input;
+  const ratio = inRate / 16000;
+  const outLen = Math.floor(input.length / ratio);
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const a = input[idx] || 0;
+    const b = input[idx + 1] !== undefined ? input[idx + 1] : a;
+    out[i] = a + (b - a) * frac;
+  }
+  return out;
+}
+
+$("btnMic").addEventListener("click", async () => {
+  if (!isRecording) {
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(mediaStream);
+      processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      wOurs.postMessage({ type: "start" });
+      wBase.postMessage({ type: "start" });
+      stateOurs.elStat.textContent = "🎙️ در حال شنیدن و تبدیل زنده...";
+      stateBase.elStat.textContent = "🎙️ در حال شنیدن و تبدیل زنده...";
+      processor.onaudioprocess = ev => {
+        if (!isRecording) return;
+        const pcm16k = resampleTo16k(ev.inputBuffer.getChannelData(0), audioCtx.sampleRate);
+        const copy1 = new Float32Array(pcm16k);
+        const copy2 = new Float32Array(pcm16k);
+        wOurs.postMessage({ type: "audio", x: copy1 }, [copy1.buffer]);
+        wBase.postMessage({ type: "audio", x: copy2 }, [copy2.buffer]);
+      };
+      src.connect(processor);
+      processor.connect(audioCtx.destination);
+      isRecording = true;
+      $("btnMic").classList.add("recording");
+      $("btnMic").textContent = "⏹️ توقف ضبط";
+      setStatus("در حال ضبط و مقایسه همزمان هر دو مدل...", null);
+    } catch (err) {
+      setStatus("دسترسی به میکروفون رد شد یا در دسترس نیست: " + err.message, null);
+    }
+  } else {
+    isRecording = false;
+    if (processor) { processor.disconnect(); processor = null; }
+    if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+    if (audioCtx) { await audioCtx.close(); audioCtx = null; }
+    wOurs.postMessage({ type: "stop" });
+    wBase.postMessage({ type: "stop" });
+    $("btnMic").classList.remove("recording");
+    $("btnMic").textContent = "🎙️ شروع صحبت با میکروفون";
+    setStatus("ضبط متوقف شد. متن نهایی هر دو مدل بالا نمایش داده شده است.", null);
+  }
+});
+
+$("fileInput").addEventListener("change", async ev => {
+  const file = ev.target.files[0];
+  if (!file || !wOurs || !wBase) return;
+  try {
+    stateOurs.reset();
+    stateBase.reset();
+    setStatus(`در حال خواندن و تبدیل فایل ${file.name}...`, null);
+    const arr = await file.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = await ctx.decodeAudioData(arr);
+    await ctx.close();
+    const ch0 = decoded.getChannelData(0);
+    let mono = ch0;
+    if (decoded.numberOfChannels > 1) {
+      mono = new Float32Array(ch0.length);
+      for (let c = 0; c < decoded.numberOfChannels; c++) {
+        const d = decoded.getChannelData(c);
+        for (let i = 0; i < mono.length; i++) mono[i] += d[i] / decoded.numberOfChannels;
+      }
+    }
+    const pcm16k = resampleTo16k(mono, decoded.sampleRate);
+    const c1 = new Float32Array(pcm16k);
+    const c2 = new Float32Array(pcm16k);
+    wOurs.postMessage({ type: "file", x: c1 }, [c1.buffer]);
+    wBase.postMessage({ type: "file", x: c2 }, [c2.buffer]);
+    setStatus(`فایل ${file.name} (${(pcm16k.length / 16000).toFixed(1)} ثانیه) همزمان برای هر دو مدل ارسال شد.`, null);
+  } catch (err) {
+    setStatus("خطا در خواندن فایل صوتی: " + err.message, null);
+  } finally {
+    ev.target.value = "";
+  }
+});
+
+$("btnClear").addEventListener("click", () => {
+  stateOurs.reset();
+  stateBase.reset();
+});
+</script>
+</body>
+</html>
