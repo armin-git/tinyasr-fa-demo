@@ -1,6 +1,6 @@
 # tinyasr-fa — Live Side-by-Side Persian Speech Recognition Demo
 
-Compare **our fine-tuned Persian `tinyasr-fa` (`fa-wh2_ties_l20_d00`, Wave H Orthogonal TIES Zapformer v10 INT4, 34.1 MiB, NO LM)** directly against **upstream Telegram `fa.tzf`** side-by-side in real time — **100% inside your browser via WebAssembly**, with zero server calls and zero audio leaving your device.
+Compare **our fine-tuned Persian `tinyasr-fa` (`fa-wi_ties_l20_d15`, Wave I-lite Orthogonal TIES Zapformer v10 INT4, 34.1 MiB, NO LM)** directly against **upstream Telegram `fa.tzf`** side-by-side in real time — **100% inside your browser via WebAssembly**, with zero server calls and zero audio leaving your device.
 
 - **FLEURS-fa (`871` clips, `beam=1`):** `12.09% → 10.83%` WER (`−10.4%` rel; beats `en-fa.tzf 11.02%`) at `36.3× RTFx`
 - **PartAI/PSRB (`344` clips, `beam=4`):** `25.01% → 19.00%` WER (`−24.0%` rel), `9.44% → 6.76%` CER (all-time best!)
