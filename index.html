@@ -253,7 +253,7 @@
       <section class="panel ours">
         <div class="panel-head">
           <div class="panel-title"><span class="dot"></span> مدل بهینه‌شده ما (tinyasr-fa • موج H)</div>
-          <div class="meta" id="metaOurs">fa-wi_ties_l20_d15.tzf • INT4 (34.1 MiB)</div>
+          <div class="meta" id="metaOurs">fa-wl_ties_l16_b25.tzf • INT4 (34.1 MiB)</div>
         </div>
         <div class="transcript" id="outOurs"><span class="placeholder">متن خروجی مدل tinyasr-fa اینجا به صورت زنده ظاهر می‌شود...</span></div>
         <div class="panel-foot">
@@ -509,7 +509,7 @@ $("btnLoad").addEventListener("click", async () => {
     let p1 = 0, p2 = 0;
     const upd = () => setStatus(`در حال دانلود همزمان هر دو مدل فارسی... (${Math.round((p1 + p2) * 50)}%)`, 0.1 + (p1 + p2) * 0.35);
     const [gzOurs, gzBase] = await Promise.all([
-      fetchCached("models/fa-wi_ties_l20_d15.tzf.gz", v => { p1 = v; upd(); }),
+      fetchCached("models/fa-wl_ties_l16_b25.tzf.gz", v => { p1 = v; upd(); }),
       fetchCached("models/fa.tzf.gz", v => { p2 = v; upd(); })
     ]);
     setStatus("در حال استخراج gzip و بارگذاری دو مدل در حافظه WebAssembly...", 0.85);
